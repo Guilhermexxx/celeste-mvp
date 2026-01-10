@@ -7,7 +7,18 @@ export default class GameScene extends Phaser.Scene {
 
     preload() {
         this.load.spritesheet('player', 'assets/madeline.png', { frameWidth: 156, frameHeight: 209 });
+        this.load.image('terrain', 'assets/terrain.png');
     }
+
+    create() {
+        // ... (existing code, ensure update refers correctly) 
+        // We will update the method addPlatform below and preload here.
+        // But since this tool is contiguous block editing, I need to match the target content exactly or do sections.
+        // Let's do preload first.
+    }
+    // Wait, I can't edit non-contiguous blocks with replace_file_content.
+    // I will target preload first.
+
 
     create() {
         // UI Layer
