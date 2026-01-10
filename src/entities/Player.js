@@ -43,6 +43,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         this.wallClimbSpeed = 150;
         this.maxStamina = 100;
         this.currentStamina = 100;
+        this.staminaDrainRate = 1.0; // Drain 1.0 per tick
         // Animations
         if (!scene.anims.exists('idle')) {
             scene.anims.create({
