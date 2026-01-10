@@ -180,16 +180,19 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     handleWallGrab() {
         this.isWallClimbing = true;
         this.body.allowGravity = false;
-        this.setVelocityX(0); // Stick to wall
+
+        // Stick to wall: force velocity towards the wall
+        if (this.body.blocked.left) {
+            this.setVelocityX(-50);
+        } else if (this.body.blocked.right) {
+            this.setVelocityX(50);
+        }
 
         if (this.cursors.up.isDown) {
             this.setVelocityY(-this.wallClimbSpeed);
             this.currentStamina -= this.staminaDrainRate;
         } else if (this.cursors.down.isDown) {
             this.setVelocityY(this.wallClimbSpeed);
-            // Sliding down might drain less or no stamina? Let's say less.
-            // Celeste allows sliding down freely? Or minimal stamina.
-            // Let's drain same for now to keep it simple.
             this.currentStamina -= this.staminaDrainRate;
         } else {
             this.setVelocityY(0); // Hold position
