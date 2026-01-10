@@ -27,8 +27,8 @@ export default class GameScene extends Phaser.Scene {
         // Floors for testing
         this.platforms = this.physics.add.staticGroup();
         // Generate initial platform
-        this.addPlatform(0, this.groundLevel, 2400); // Start platform
-        this.nextSpawnX = 2400;
+        this.addPlatform(0, this.groundLevel, 800); // Start platform
+        this.nextSpawnX = 800;
 
         // Player
         this.player = new Player(this, 100, 450);

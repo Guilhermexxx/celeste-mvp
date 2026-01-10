@@ -25,7 +25,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         // Input
         this.cursors = scene.input.keyboard.createCursorKeys();
         this.keys = scene.input.keyboard.addKeys({
-            jump: Phaser.Input.Keyboard.KeyCodes.C,
+            jump: Phaser.Input.Keyboard.KeyCodes.SPACE,
+            grab: Phaser.Input.Keyboard.KeyCodes.C,
             dash: Phaser.Input.Keyboard.KeyCodes.X
         });
 
@@ -88,10 +89,14 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         }
 
         // Wall Climb Logic
-        if (onWall && this.cursors.up.isDown && this.currentStamina > 0) {
+        if (onWall && this.keys.grab.isDown && this.currentStamina > 0) {
+            this.handleWallGrab();
+        } else if (onWall && this.cursors.up.isDown && this.currentStamina > 0) {
+            // "Default" behavior: if pressing UP against wall, climb
             this.handleWallClimb();
         } else {
             this.isWallClimbing = false;
+            this.body.allowGravity = true; // Ensure gravity is back if we let go
             this.handleMovement(onGround);
         }
 
@@ -170,9 +175,25 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
         this.isWallClimbing = true;
         this.setVelocityY(-this.wallClimbSpeed);
         this.currentStamina -= this.staminaDrainRate;
+    }
 
-        // Push slightly into wall to keep collision valid? 
-        // Phaser Arcade physics might move us out.
-        // If we want to climb we just counteract gravity mostly
+    handleWallGrab() {
+        this.isWallClimbing = true;
+        this.body.allowGravity = false;
+        this.setVelocityX(0); // Stick to wall
+
+        if (this.cursors.up.isDown) {
+            this.setVelocityY(-this.wallClimbSpeed);
+            this.currentStamina -= this.staminaDrainRate;
+        } else if (this.cursors.down.isDown) {
+            this.setVelocityY(this.wallClimbSpeed);
+            // Sliding down might drain less or no stamina? Let's say less.
+            // Celeste allows sliding down freely? Or minimal stamina.
+            // Let's drain same for now to keep it simple.
+            this.currentStamina -= this.staminaDrainRate;
+        } else {
+            this.setVelocityY(0); // Hold position
+            this.currentStamina -= (this.staminaDrainRate * 0.2); // Holding drains less
+        }
     }
 }
