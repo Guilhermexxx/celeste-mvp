@@ -26,7 +26,7 @@ export default class GameScene extends Phaser.Scene {
 
         // Floors for testing
         this.platforms = this.physics.add.staticGroup();
-        this.platforms.create(400, 568, 'ground').setScale(6, 1).refreshBody();        // Generate initial platform
+        // Generate initial platform
         this.addPlatform(0, this.groundLevel, 2400); // Start platform
         this.nextSpawnX = 2400;
 
@@ -39,6 +39,7 @@ export default class GameScene extends Phaser.Scene {
         // Camera
         this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
         this.cameras.main.setDeadzone(100, 100);
+        this.cameras.main.setBounds(0, 0, Number.MAX_SAFE_INTEGER, 600); // Prevent camera from scrolling left of 0
 
         // Procedural Generation loop check
         this.time.addEvent({ delay: 500, callback: this.checkGeneration, callbackScope: this, loop: true });
@@ -91,7 +92,9 @@ export default class GameScene extends Phaser.Scene {
         // Cleanup behind
         const viewLeft = this.cameras.main.worldView.left;
         this.platforms.children.each(platform => {
-            if (platform && platform.x < viewLeft - 500) {
+            // Check if the RIGHT edge of the platform is well behind the view
+            const platformRight = platform.x + (platform.displayWidth / 2);
+            if (platform && platformRight < viewLeft - 100) {
                 this.platforms.remove(platform, true, true);
             }
         });
