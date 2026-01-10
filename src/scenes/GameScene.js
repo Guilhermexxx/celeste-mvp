@@ -101,48 +101,60 @@ export default class GameScene extends Phaser.Scene {
     }
 
     spawnPlatformSegment() {
-        // Player stats: Speed 250, Jump 550, Gravity 1000
-        // Max Jump Height ~ 150px
-        // Max Jump Distance (flat) ~ 275px
+        // 30% chance for a wall (vertical obstacle)
+        const isWall = Phaser.Math.Between(0, 100) < 30;
 
-        const minGap = 80;
-        // We calculate max gap conservatively
-        const baseMaxGap = 200;
+        if (isWall) {
+            const minGap = 100;
+            const maxGap = 200;
+            const gap = Phaser.Math.Between(minGap, maxGap);
 
-        const width = Phaser.Math.Between(80, 250);
+            const wallWidth = 40;
+            const wallHeight = Phaser.Math.Between(200, 400);
 
-        // Decide height first to constrain gap
-        const maxJumpHeight = 120; // Safe limit below abs max
-        const maxDrop = 400;
+            // Wall top should be higher than current level to force climb
+            // But ensure it is not too high to reach the side
+            // Max jump is ~150.
+            // We want to grab the wall.
 
-        let minY = Math.max(150, this.lastPlatformY - maxJumpHeight);
-        let maxY = Math.min(550, this.lastPlatformY + maxDrop);
+            // Randomly decide if we go UP or DOWN, but walls usually mean UP
+            const yOffset = Phaser.Math.Between(50, 200);
+            let wallTopY = this.lastPlatformY - yOffset;
 
-        const y = Phaser.Math.Between(minY, maxY);
+            // Clamp to world bounds
+            wallTopY = Phaser.Math.Clamp(wallTopY, 100, 500);
 
-        // If we are going UP significantly, reduce the gap
-        let heightDiff = this.lastPlatformY - y; // Positive if going UP
-        let allowedGap = baseMaxGap;
+            this.addPlatform(this.nextSpawnX + gap, wallTopY, wallWidth, wallHeight);
 
-        if (heightDiff > 0) {
-            // Reduce gap by factor of height rise
-            // Linear approximation: if rising 100px, reduce gap significantly
-            allowedGap = Math.max(minGap, baseMaxGap - heightDiff);
+            this.nextSpawnX += gap + wallWidth;
+            this.lastPlatformY = wallTopY;
+
+        } else {
+            // Regular Platform
+            const minGap = 80;
+            const baseMaxGap = 200;
+            const width = Phaser.Math.Between(80, 250);
+            const maxJumpHeight = 120;
+            const maxDrop = 400;
+
+            let minY = Math.max(150, this.lastPlatformY - maxJumpHeight);
+            let maxY = Math.min(550, this.lastPlatformY + maxDrop);
+            const y = Phaser.Math.Between(minY, maxY);
+
+            let heightDiff = this.lastPlatformY - y;
+            let allowedGap = baseMaxGap;
+            if (heightDiff > 0) {
+                allowedGap = Math.max(minGap, baseMaxGap - heightDiff);
+            }
+            const gap = Phaser.Math.Between(minGap, allowedGap);
+
+            this.addPlatform(this.nextSpawnX + gap, y, width, 30);
+            this.nextSpawnX += gap + width;
+            this.lastPlatformY = y;
         }
-
-        const gap = Phaser.Math.Between(minGap, allowedGap);
-
-        this.addPlatform(this.nextSpawnX + gap, y, width);
-        this.nextSpawnX += gap + width;
-        this.lastPlatformY = y;
     }
 
-    addPlatform(x, y, width) {
-        // Create graphics texture on fly if needed or just color rect
-        // We used 'ground' before. Let's make a tiled sprite or just scaled rect.
-        // Arcade physics static body needs refresh if scaled.
-        // x,y for static objects is center.
-
+    addPlatform(x, y, width, height = 30) {
         if (!this.textures.exists('platform_tex')) {
             const g = this.make.graphics({ x: 0, y: 0, add: false });
             g.fillStyle(0x00ff00, 1);
@@ -150,8 +162,15 @@ export default class GameScene extends Phaser.Scene {
             g.generateTexture('platform_tex', 32, 32);
         }
 
-        const platform = this.platforms.create(x + width / 2, y, 'platform_tex');
-        platform.setDisplaySize(width, 30);
-        platform.refreshBody(); // Important for static physics bodies
+        // x,y params are deemed as Top-Left and Top-Surface
+        // Phaser static body create uses Center-Center by default for positioning?
+        // Actually, for staticGroup.create(x, y), it places the GAME OBJECT at x, y.
+        // Default origin is 0.5.
+        // So if we want 'y' to be the top, we place the center at y + height/2.
+        // If we want 'x' to be left, we place center at x + width/2.
+
+        const platform = this.platforms.create(x + width / 2, y + height / 2, 'platform_tex');
+        platform.setDisplaySize(width, height);
+        platform.refreshBody();
     }
 }
