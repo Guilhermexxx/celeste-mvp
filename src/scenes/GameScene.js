@@ -166,22 +166,14 @@ export default class GameScene extends Phaser.Scene {
     }
 
     addPlatform(x, y, width, height = 30) {
-        if (!this.textures.exists('platform_tex')) {
-            const g = this.make.graphics({ x: 0, y: 0, add: false });
-            g.fillStyle(0x00ff00, 1);
-            g.fillRect(0, 0, 32, 32);
-            g.generateTexture('platform_tex', 32, 32);
-        }
+        // Use TileSprite for repeating texture
+        // Position is center based for TileSprite
+        const platform = this.add.tileSprite(x + width / 2, y + height / 2, width, height, 'terrain');
 
-        // x,y params are deemed as Top-Left and Top-Surface
-        // Phaser static body create uses Center-Center by default for positioning?
-        // Actually, for staticGroup.create(x, y), it places the GAME OBJECT at x, y.
-        // Default origin is 0.5.
-        // So if we want 'y' to be the top, we place the center at y + height/2.
-        // If we want 'x' to be left, we place center at x + width/2.
+        // Add physics
+        this.physics.add.existing(platform, true);
 
-        const platform = this.platforms.create(x + width / 2, y + height / 2, 'platform_tex');
-        platform.setDisplaySize(width, height);
-        platform.refreshBody();
+        // Add to group for collisions
+        this.platforms.add(platform);
     }
 }
