@@ -170,6 +170,9 @@ export default class GameScene extends Phaser.Scene {
         // Position is center based for TileSprite
         const platform = this.add.tileSprite(x + width / 2, y + height / 2, width, height, 'terrain');
 
+        // Assets are high-res (similar to Player scale 0.25), so we scale the texture down
+        platform.setTileScale(0.25);
+
         // Add physics
         this.physics.add.existing(platform, true);
 
